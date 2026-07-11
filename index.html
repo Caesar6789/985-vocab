@@ -1053,6 +1053,8 @@ var WORDS = [
 // ====== APP ======
 var _audioUnlocked = false;
 var currentLetter = '';
+var _speaking = false;
+var _currentAudio = null;
 
 function getLetter(w) {
   return w[0].toLowerCase();
@@ -1074,8 +1076,19 @@ function unlockAudio() {
   document.getElementById('unlock-overlay').classList.add('hidden');
 }
 
+function stopAudio() {
+  if (_currentAudio) {
+    try { _currentAudio.pause(); _currentAudio.currentTime = 0; } catch(e) {}
+    _currentAudio = null;
+  }
+  try { speechSynthesis.cancel(); } catch(e) {}
+}
+
 function speakWord(word, btnEl) {
-  if (!word) return;
+  if (!word || _speaking) return;
+  _speaking = true;
+  stopAudio();
+  
   if (btnEl) {
     var playing = document.querySelectorAll('.play.playing');
     for (var i = 0; i < playing.length; i++) {
@@ -1083,43 +1096,117 @@ function speakWord(word, btnEl) {
     }
     btnEl.classList.add('playing');
   }
+  
+  tryBaidu(word, btnEl);
+}
+
+function tryBaidu(word, btnEl) {
   var url = 'https://fanyi.baidu.com/gettts?lan=en&text=' + encodeURIComponent(word) + '&spd=3&source=web';
   try {
     var a = new Audio(url);
+    _currentAudio = a;
     a.volume = 1;
     var p = a.play();
+    
+    var fallbackTimer = setTimeout(function() {
+      if (_currentAudio === a) {
+        tryBaiduFallback(word, btnEl);
+      }
+    }, 2000);
+    
+    a.onended = function() {
+      clearTimeout(fallbackTimer);
+      _speaking = false;
+      _currentAudio = null;
+      if (btnEl) btnEl.classList.remove('playing');
+    };
+    
+    a.onerror = function() {
+      clearTimeout(fallbackTimer);
+      if (_currentAudio === a) {
+        tryYoudao(word, btnEl);
+      }
+    };
+    
     if (p && p.catch) {
-      p.catch(function() { speakYoudao(word, btnEl); });
+      p.catch(function() {
+        clearTimeout(fallbackTimer);
+        if (_currentAudio === a) {
+          tryYoudao(word, btnEl);
+        }
+      });
     }
-    a.onerror = function() { speakYoudao(word, btnEl); };
   } catch(e) {
-    speakYoudao(word, btnEl);
+    tryYoudao(word, btnEl);
   }
 }
 
-function speakYoudao(word, btnEl) {
+function tryBaiduFallback(word, btnEl) {
+  // Baidu took >2s without ending or error - might be silent failure
+  if (_currentAudio) {
+    try { _currentAudio.pause(); _currentAudio.currentTime = 0; } catch(e) {}
+  }
+  tryYoudao(word, btnEl);
+}
+
+function tryYoudao(word, btnEl) {
   var url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=1';
   try {
     var a = new Audio(url);
+    _currentAudio = a;
     a.volume = 1;
     var p = a.play();
+    
+    var fallbackTimer = setTimeout(function() {
+      if (_currentAudio === a) {
+        tryBrowser(word, btnEl);
+      }
+    }, 2000);
+    
+    a.onended = function() {
+      clearTimeout(fallbackTimer);
+      _speaking = false;
+      _currentAudio = null;
+      if (btnEl) btnEl.classList.remove('playing');
+    };
+    
+    a.onerror = function() {
+      clearTimeout(fallbackTimer);
+      if (_currentAudio === a) {
+        tryBrowser(word, btnEl);
+      }
+    };
+    
     if (p && p.catch) {
-      p.catch(function() { speakBrowser(word, btnEl); });
+      p.catch(function() {
+        clearTimeout(fallbackTimer);
+        if (_currentAudio === a) {
+          tryBrowser(word, btnEl);
+        }
+      });
     }
-    a.onerror = function() { speakBrowser(word, btnEl); };
   } catch(e) {
-    speakBrowser(word, btnEl);
+    tryBrowser(word, btnEl);
   }
 }
 
-function speakBrowser(word, btnEl) {
+function tryBrowser(word, btnEl) {
   try {
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(word);
     u.lang = 'en-US';
     u.rate = 0.9;
+    u.onend = function() {
+      _speaking = false;
+      if (btnEl) btnEl.classList.remove('playing');
+    };
+    u.onerror = function() {
+      _speaking = false;
+      if (btnEl) btnEl.classList.remove('playing');
+    };
     speechSynthesis.speak(u);
   } catch(e) {
+    _speaking = false;
     if (btnEl) btnEl.classList.remove('playing');
   }
 }
