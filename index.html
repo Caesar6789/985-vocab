@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.5,user-scalable=yes">
+<title>高中英语985核心词汇 - 点读</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#0f0f13;color:#e8e8ed;min-height:100vh;padding-bottom:80px}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px 16px 10px;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;font-weight:600;color:#fff;text-align:center}
+.header h1 span{color:#61dafb;font-weight:700}
+.search-wrap{position:relative;max-width:500px;margin:8px auto 0}
+.search-wrap input{width:100%;padding:10px 14px 10px 38px;border-radius:10px;border:1px solid #2a2a40;background:#1a1a2e;color:#e8e8ed;font-size:14px;outline:none}
+.search-wrap input:focus{border-color:#61dafb}
+.search-wrap .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#666;font-size:15px}
+.tabs{display:flex;gap:4px;padding:6px 12px;overflow-x:auto;scrollbar-width:none;background:#0f0f13;position:sticky;top:96px;z-index:9;border-bottom:1px solid #1a1a2e}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:6px 10px;border-radius:14px;background:#1a1a2e;color:#888;font-size:12px;border:1px solid #2a2a40;cursor:pointer;transition:all .2s;min-width:30px;text-align:center}
+.tab.active{background:#61dafb22;color:#61dafb;border-color:#61dafb}
+.count-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 4px;font-size:12px;color:#666;background:#0f0f13}
+.list{padding:6px 12px 100px;max-width:660px;margin:0 auto}
+.word{display:flex;align-items:center;padding:11px 12px;margin-bottom:5px;border-radius:10px;background:#1a1a2e;border:1px solid #2a2a40;cursor:pointer;transition:all .1s}
+.word:active{transform:scale(0.97);background:#222240}
+.word .en{flex:1;font-size:15px;font-weight:500;color:#fff}
+.word .pos{font-size:11px;color:#61dafb88;margin-right:5px}
+.word .zh{font-size:12px;color:#888;margin-right:10px;text-align:right;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word .play{width:30px;height:30px;border-radius:50%;background:#61dafb22;border:1px solid #61dafb44;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.word .play svg{width:13px;height:13px;fill:#61dafb}
+.word .play.playing{background:#61dafb;animation:pulse .35s}
+.word .play.playing svg{fill:#1a1a2e}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
+.empty{text-align:center;padding:60px 20px;color:#555;font-size:14px}
+#unlock-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#0f0f13;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;transition:opacity .5s}
+#unlock-overlay.hidden{opacity:0;pointer-events:none}
+#unlock-overlay .icon{font-size:48px;margin-bottom:20px}
+#unlock-overlay p{color:#888;font-size:14px;line-height:1.6;margin-bottom:20px}
+#unlock-btn{padding:14px 40px;border-radius:25px;background:#61dafb;color:#0f0f13;font-size:16px;font-weight:600;border:none;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="unlock-overlay">
+  <div class="icon">🔊</div>
+  <p>点击按钮激活语音功能<br>即可开始英语词汇学习</p>
+  <button id="unlock-btn">🎧 开始学习</button>
+</div>
+
+<div class="header">
+  <h1>📖 高中英语<span>985核心词汇</span></h1>
+  <div class="search-wrap">
+    <span class="icon">🔍</span>
+    <input id="search" type="text" placeholder="搜索英文或中文…" autocomplete="off">
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="count-bar">
+  <span>共 <span id="total-num">0</span> 词</span>
+  <span id="letter-info">全部</span>
+</div>
+
+<div class="list" id="list"></div>
+
+<script>
+// ====== WORD DATA ======
+var WORDS = [
+  ['absence','n.','缺席,不在场,缺乏'],
+  ['afterward','ad.','后来,以后,随后'],
+  ['absorb','vt.','吸收,使专心'],
+  ['agent','n.','代理人,代理商'],
+  ['abstract','a.','抽象的n.摘要'],
+  ['agriculture','n.','农业,农艺,农学'],
+  ['academic','a.','学院的,学术的'],
+  ['ahead','ad.','在前,向前,提前'],
+  ['access','n.','进入，使用权，通路'],
+  ['aid','n.','帮助,救护,助手'],
+  ['accordingly','ad.','因此,依照'],
+  ['aim','n.','目的，目标，对准v.目的在于，使…对'],
+  ['account','n.','账户，,解释,理由'],
+  ['accurate','a.','精确的,准确的'],
+  ['accuse','vt.','指责,归咎于'],
+  ['actor','n.','男演员'],
+  ['actress','n.','女演员'],
+  ['actual','a.','实际的,现行的'],
+  ['adapt','vt.','使适应,改编'],
+  ['admire','vt.','钦佩,羡慕,赞赏'],
+  ['admit','vt.','承认,准许…进入'],
+  ['adopt','vt.','收养,采用,采取'],
+  ['adult','n.','成年人a.成年的'],
+  ['advance','vi.','前进,提高n.进展'],
+  ['adventure','n.','冒险,惊险活动'],
+  ['affair','n.','事情,事件,事务'],
+  ['affect','vt.','影响,感动准'],
+  ['aircraft','n.','飞机,飞行器'],
+  ['alarm','n.','警报，警告器，惊慌v.警告，使惊恐'],
+  ['album','n.','集邮本,照相簿,唱片'],
+  ['alcohol','n.','酒精,乙醇'],
+  ['altogether','ad.','完全地,总共'],
+  ['amaze','vt.','使惊异'],
+  ['ambition','n.','雄心,抱负,野心'],
+  ['amount','n.','总数,数量'],
+  ['amuse','vt.','逗…乐,给…娱乐'],
+  ['analyze','vt.','分析,分解,解析'],
+  ['ancestor','n.','祖宗,祖先'],
+  ['anger','n.','怒,愤怒vt.使发怒'],
+  ['angle','n.','角,角度'],
+  ['anniversary','n.','周年纪念日'],
+  ['announce','vt.','宣布,发表'],
+  ['aside','ad.','在旁边,到旁边'],
+  ['annoy','vt.','使恼怒,打搅'],
+  ['aspect','n.','方面,样子,外表'],
+  ['anxious','a.','忧虑的,渴望的'],
+  ['assistant','n.','助手,助教'],
+  ['anyhow','ad.','无论如何'],
+  ['assume','vt.','假定,承担,呈现'],
+  ['apart','ad.','相隔,分开,除去'],
+  ['astonish','vt.','使惊讶,使吃惊'],
+  ['apartment','n.','一套公寓房间'],
+  ['athlete','n.','运动员'],
+  ['apologize','vi.','道歉,谢罪,认错'],
+  ['atmosphere','n.','大气,气氛'],
+  ['appearance','n.','出现,来到,外观'],
+  ['attach','vt.','缚,系,贴,附加'],
+  ['apply','vt.','申请，应用'],
+  ['attack','vt.','vi.n.攻击,进攻'],
+  ['appointment','n.','任命,预约'],
+  ['attempt','vt.','尝试,试图n.企图'],
+  ['appreciate','vt.','欣赏,感谢'],
+  ['attend','vt.','出席,照顾,护理'],
+  ['approach','vt.','靠近，接近，着手处理n.靠近'],
+  ['attitude','n.','态度接近，方法'],
+  ['architecture','n.','建筑学,建筑式样'],
+  ['argue','vi.','争论,争辩,辩论'],
+  ['arrange','vt.','筹备,整理'],
+  ['arrest','vt.','逮捕,拘留'],
+  ['arrival','n.','到达,到达者'],
+  ['artist','n.','艺术家,美术家'],
+  ['ash','n.','灰,灰末,骨灰'],
+  ['attract','vt.','吸引'],
+  ['audience','n.','听众,观众'],
+  ['author','n.','作者,作家'],
+  ['available','a.','可利用的,可得到的'],
+  ['average','n.','平均数a.平均的'],
+  ['award','n.','奖,奖品v.授予'],
+  ['aware','a.','知道的,意识到的'],
+  ['awful','a.','可怕的，令人不愉快的'],
+  ['ashamed','a.','惭愧(的),羞耻(的)B'],
+  ['badly','ad.','坏,差,严重地'],
+  ['baggage','n.','行李'],
+  ['badminton','n.','羽毛球'],
+  ['bake','vt.','烤,烘,烧硬'],
+  ['balance','vt.','使平衡,称n.天平'],
+  ['bend','vt.','使弯曲vi.弯曲'],
+  ['ban','n.','禁令vt.禁止,取缔'],
+  ['benefit','n.','利益,恩惠,津贴'],
+  ['band','n.','乐队,带,波段'],
+  ['bar','n.','酒吧间,条,杆'],
+  ['best','a.','最好的'],
+  ['better','a.','较好的ad.更好地'],
+  ['bare','a.','赤裸的,仅仅的'],
+  ['billion','num.','十亿'],
+  ['bargain','n.','便宜货，交易vi.讨价还价,成交'],
+  ['biology','n.','生物学,生态学'],
+  ['base','n.','基础,底层,基地'],
+  ['birthplace','n.','出生地'],
+  ['basin','n.','盆子,盆地'],
+  ['basis','n.','基础,根据'],
+  ['bath','n.','洗澡,浴缸'],
+  ['bathe','vt.','给…洗澡'],
+  ['battery','n.','电池'],
+  ['bite','vt.','咬,叮,螫'],
+  ['blame','vt.','责备,把…归咎于'],
+  ['blank','a.','空白的n.空白'],
+  ['blanket','n.','毯子'],
+  ['bleed','vi.','流血'],
+  ['battle','n.','战役,斗争vi.作战'],
+  ['block','n.','街区，块，大厦vt.堵塞,拦阻'],
+  ['beard','n.','胡须,络腮胡子'],
+  ['blouse','n.','宽松的上衣'],
+  ['beauty','n.','美,美丽,美人'],
+  ['boil','vi.','沸腾,汽化vt.煮沸'],
+  ['beer','n.','啤酒'],
+  ['bomb','n.','炸弹vt.轰炸'],
+  ['beg','vt.','vi.乞求,请求'],
+  ['bone','n.','骨,骨骼'],
+  ['beginning','n.','开始,开端,起源'],
+  ['border','n.','边缘,边界'],
+  ['behave','vi.','表现,举止'],
+  ['bother','vt.','烦扰,打扰n.麻烦，烦恼'],
+  ['belly','n.','腹部,胃'],
+  ['brake','n.','闸,刹车vi.刹车'],
+  ['belong','vi.','属于,附属'],
+  ['branch','n.','树枝,分部,分支，支流'],
+  ['belt','n.','带,腰带,区'],
+  ['brand','n.','商标，牌子，烙印vt.印商标于，打烙'],
+  ['bench','n.','长凳,条凳,工作台印于，铭刻于'],
+  ['brick','n.','砖块'],
+  ['burden','n.','负担,责任，装载量vt.使负担，装货'],
+  ['brief','a.','简短的vt.作简报'],
+  ['broad','a.','宽阔的,广泛的'],
+  ['broadcast','v/n.','广播,播撒，播音'],
+  ['broom','n.','扫帚'],
+  ['bucket','n.','水桶,吊桶'],
+  ['budget','v/n.','预算于'],
+  ['burst','v/n.','爆发，突发，爆炸'],
+  ['bury','vt.','埋葬,埋藏'],
+  ['bush','n.','灌木'],
+  ['butcher','n.','屠夫,屠户'],
+  ['button','n.','扣子,按钮vt.扣紧C'],
+  ['centimeter','n.','厘米'],
+  ['cage','n.','笼,鸟笼,囚笼'],
+  ['central','a.','中心的,主要的'],
+  ['calculate','vt.','计算,估计，打算'],
+  ['ceremony','n.','典礼,仪式'],
+  ['calm','a.','平静的，沉着的v（使）平静，（使）镇定'],
+  ['certainly','ad.','一定,必定,当然镇定'],
+  ['candidate','n.','候选人,应考者'],
+  ['carpet','n.','地毯'],
+  ['carrot','n.','胡萝卜'],
+  ['cart','n.','二轮运货马车'],
+  ['case','n.','情况,案例,病例，箱'],
+  ['cash','n.','现金'],
+  ['castle','n.','城堡'],
+  ['chain','n.','链,链条,项圈'],
+  ['challenge','v/n.','挑战'],
+  ['champion','n.','冠军,拥护者vt.支持，拥护'],
+  ['channel','n.','海峡,渠道,频道'],
+  ['chapter','n.','章,回'],
+  ['character','n.','性格,品质，特性,角色，汉字'],
+  ['characteristic','a.','特有的n.特性'],
+  ['charge','vt.','索价,控告，充电，使承担n.费用'],
+  ['casual','a.','偶然的,随便的，非正式的'],
+  ['cattle','n.','牛,牲口,家畜控告，电荷，掌管'],
+  ['chat','vi.','n.闲谈,聊天'],
+  ['cave','n.','山洞,洞穴,窑洞'],
+  ['check','n.','支票；检查，核对'],
+  ['cheek','n.','面颊,脸蛋'],
+  ['compete','vi.','比赛,竞争'],
+  ['chief','a.','主要的,首席的'],
+  ['complex','a.','综合的,复杂的'],
+  ['chimney','n.','烟囱'],
+  ['cigar','n.','雪茄'],
+  ['cigarette','n.','香烟'],
+  ['citizen','n.','公民,市民,居民'],
+  ['civil','a.','公民的,文职的'],
+  ['clerk','n.','店员,办事员,职员'],
+  ['climate','n.','气候'],
+  ['clinic','n.','诊所,医务室,会诊'],
+  ['clothing','n.','衣服'],
+  ['cock','n.','公鸡,龙头'],
+  ['collar','n.','衣领'],
+  ['comb','n.','梳子vt.梳理'],
+  ['combine','vt.','使联合'],
+  ['comedy','n.','喜剧'],
+  ['comrade','n.','同志'],
+  ['concentrate','v.','集中,聚集'],
+  ['concern','n.','关心（的事），关系vt.使担心，关系到'],
+  ['conclusion','n.','结论,推论,结局'],
+  ['concrete','n.','混凝土a.具体的'],
+  ['conduct','n.','举止,行为,指导v.指导，进行'],
+  ['conductor','n.','售票员,(乐队)指挥'],
+  ['confident','n.','确信的,自信的'],
+  ['confirm','vt.','证实,批准'],
+  ['conflict','n.','冲突'],
+  ['confuse','vt.','使混乱,混淆'],
+  ['congratulation','n.','祝词,贺辞'],
+  ['consist','vi.','由…组成'],
+  ['comfort','n.','舒适,安慰vt.安慰数，恒量'],
+  ['comment','n.','评论,意见,注释'],
+  ['construction','n.','建造,建筑物'],
+  ['constant','a.','经常的,恒定的，不变的n.(数)常'],
+  ['commercial','a.','商业的n.商业广告'],
+  ['consume','vt.','消耗,消费'],
+  ['committee','n.','委员会'],
+  ['contain','vt.','包含,容纳'],
+  ['communism','n.','共产主义'],
+  ['content','a.','满意的,满足的'],
+  ['communist','n.','共产党员'],
+  ['continent','n.','大陆,洲'],
+  ['companion','n.','同伴vt.陪伴'],
+  ['contribute','vt.','捐献,捐助,投稿第页共页'],
+  ['convenient','a.','便利的,方便的'],
+  ['crime','n.','罪,罪行,犯罪'],
+  ['convince','vt.','使确信,使信服'],
+  ['crop','n.','农作物,庄稼'],
+  ['corn','n.','谷物,玉米'],
+  ['crossing','n.','十字路口'],
+  ['cottage','n.','村舍,小屋'],
+  ['crowd','n.','群,大众,一伙人'],
+  ['counter','n.','柜台,计数器'],
+  ['cupboard','n.','碗柜'],
+  ['court','n.','法庭，球场，朝廷'],
+  ['cure','vt.','n.治疗，治愈'],
+  ['courtyard','n.','庭院,院子'],
+  ['curious','a.','好奇的'],
+  ['crash','vi.','碰撞,坠落n.碰撞，坠毁，破产'],
+  ['curtain','n.','帘,窗帘,幕(布)'],
+  ['cream','n.','奶油'],
+  ['cushion','n.','垫子,坐垫,靠垫'],
+  ['creature','n.','生物,创造物'],
+  ['custom','n.','习惯,风俗,海关'],
+  ['credit','n.','信用,信任，分数vt.信任'],
+  ['customer','n.','顾客'],
+  ['crew','n.','全体船员'],
+  ['cycle','n.','循环，自行车v.(使)循环，骑自行车'],
+  ['damage','vt.','损害,毁坏n.损害'],
+  ['decrease','vi.','n.减少D'],
+  ['damp','a.','潮湿的'],
+  ['darkness','n.','黑暗'],
+  ['dawn','n.','黎明,开端'],
+  ['deed','n.','行为,功绩,契约'],
+  ['defeat','vt.','战胜,击败'],
+  ['defence','n.','防御,辩护'],
+  ['deadline','n.','最终期限'],
+  ['defend','vt.','保卫,防守，辩护'],
+  ['debate','n.','vi.争论,辩论'],
+  ['degree','n.','程度,度,学位'],
+  ['debt','n.','债务,欠债'],
+  ['delay','vt.','推迟,耽搁,延误'],
+  ['declare','vt.','断言,声明'],
+  ['delete','vt.','删除,擦掉'],
+  ['decorate','vt.','装饰'],
+  ['delight','n.','快乐vt.使高兴第页共页'],
+  ['deliver','vt.','投递,送交'],
+  ['disadvantage','n.','缺点，不利条件'],
+  ['demand','vt.','要求,需要'],
+  ['disagree','vi.','不同意；不一致'],
+  ['department','n.','部,司,局,处,系'],
+  ['disappear','vi.','不见,失踪,消失'],
+  ['depth','n.','深度,深处'],
+  ['description','n.','描述；形容'],
+  ['disappoint','vt.','使失望'],
+  ['disaster','n.','灾难'],
+  ['desert','n.','沙漠，荒原vt.遗弃，放弃'],
+  ['discount','n.','折扣v.打折'],
+  ['deserve','vt.','应受,值得'],
+  ['discriminate','vt.','vi.区别对待,歧视'],
+  ['design','vt.','设计n.设计'],
+  ['dislike','vt.','n.不喜爱,厌恶'],
+  ['desire','vt.','想要,要求n.愿望，要求'],
+  ['distance','n.','距离,远处'],
+  ['destination','n.','目的地,终点'],
+  ['distant','a.','在远处的,疏远的，冷漠的'],
+  ['destroy','vt.','破坏,消灭'],
+  ['distinguish','vt.','区别,辨别'],
+  ['detect','vt.','察觉,发觉,侦察'],
+  ['district','n.','地区,区域'],
+  ['determine','vt.','决定,决心'],
+  ['document','n.','文件，公文vt.用文件证明'],
+  ['devote','vt.','将…奉献,致力于'],
+  ['donate','vt.','vi.捐赠'],
+  ['diagram','n.','图解,图表'],
+  ['dormitory','n.','集体寝室,宿舍'],
+  ['dial','n.','钟面,拨号盘，刻度盘vt.拨号'],
+  ['dot','n.','点,圆点vt.打点于'],
+  ['diamond','n.','钻石,菱形'],
+  ['download','n.','下装,卸载'],
+  ['dictation','n.','听写，口述'],
+  ['downtown','adv.','在市区,往市区'],
+  ['diet','n.','饮食,食物v.节食'],
+  ['drawing','n.','绘画'],
+  ['differ','vi.','不同,相异'],
+  ['drill','n.','钻孔机，训练vi.钻孔，训练'],
+  ['digest','vt.','消化,领会n.文摘'],
+  ['drown','v.','淹没，溺死'],
+  ['digital','a.','数字的，数码的'],
+  ['drunk','a.','醉的,陶醉的'],
+  ['dirt','n.','泥土，灰尘,污垢'],
+  ['due','a.','预期的,到期的，应付的第页共页'],
+  ['dull','a.','枯燥的,阴暗的'],
+  ['dusty','a.','落满灰尘的，灰蒙蒙的'],
+  ['dust','n.','灰尘E'],
+  ['eager','a.','渴望的,热切的'],
+  ['envy','vt.','n.妒忌,羡慕'],
+  ['earn','vt.','挣得,获得'],
+  ['earthquake','n.','地震'],
+  ['equal','a.','相等的,平等的'],
+  ['equipment','n.','装备,设备,配备'],
+  ['eastern','a.','东方的,朝东的'],
+  ['error','n.','错误,误差，过失'],
+  ['edit','vt.','编辑,编纂,校订'],
+  ['escape','vi.','逃脱，逃避n.逃跑，逃亡'],
+  ['effect','n.','影响，效果,作用'],
+  ['especially','ad.','特别,尤其,格外'],
+  ['elect','vt.','选举,推选'],
+  ['essay','n.','散文,文章，随笔'],
+  ['electricity','n.','电,电流'],
+  ['evaluate','vt.','评价,估价'],
+  ['electronic','a.','电子的'],
+  ['event','n.','事件,大事'],
+  ['embarrass','vt.','使窘迫,使为难'],
+  ['evidence','n.','根据,依据'],
+  ['emergency','n.','紧急情况,突然事件'],
+  ['exact','a.','确切的,精确的'],
+  ['employ','vt.','雇用'],
+  ['exactly','ad.','恰好是，准确地'],
+  ['endless','a.','无止境的'],
+  ['exchange','vt.','n.交换,交流，交易，兑换'],
+  ['engine','n.','发动机,引擎'],
+  ['exciting','a.','令人兴奋的'],
+  ['enjoyable','a.','使人快乐的，有乐趣的'],
+  ['exhibition','n.','展览,陈列,展览会'],
+  ['entertainment','n.','娱乐,款待,娱乐表演'],
+  ['exist','vi.','存在,生存'],
+  ['entire','a.','全部的,彻底的'],
+  ['exit','n.','出口,退场vi.退出'],
+  ['entrance','n.','入口,进入'],
+  ['expand','vt.','扩大,使膨胀,发展'],
+  ['envelope','n.','信封,封皮'],
+  ['expense','n.','花费,消费,费用'],
+  ['expert','n.','专家a.熟练的'],
+  ['export','vt.','输出,出口'],
+  ['explanation','n.','解释,说明,辩解'],
+  ['expression','n.','措辞,词句，表达,表情'],
+  ['explode','vt.','使爆炸vi.爆炸'],
+  ['extra','a.','额外的ad.另外'],
+  ['exploit','vt.','剥削,开发，开采'],
+  ['extraordinary','a.','非同寻常的,非凡的，特别的'],
+  ['explore','vt.','vi.探险,探索'],
+  ['extremely','ad.','极其，极端地F'],
+  ['fade','vi.','褪色,逐渐消失'],
+  ['fence','n.','栅栏v.围以栅栏'],
+  ['failure','n.','失败,失败的人/事'],
+  ['fiction','n.','小说,虚构,谎言'],
+  ['fairly','ad.','相当,公平地'],
+  ['fierce','a.','凶猛的,猛烈的'],
+  ['faith','n.','信任,信心,信仰'],
+  ['figure','n.','数字,人物，体形，画像，图形v.计算'],
+  ['false','a.','不真实的,伪造的'],
+  ['familiar','a.','熟悉的'],
+  ['farther','ad.','更远地a.更远的'],
+  ['fasten','vt.','扎牢,使固定'],
+  ['fault','n.','错误，缺点,毛病,故障'],
+  ['favor','n.','好感,赞同,恩惠'],
+  ['fax','n.','vt.传真'],
+  ['feather','n.','羽毛,翎毛,羽状物'],
+  ['federal','a.','联邦的,联盟的'],
+  ['fee','n.','费用，酬金，小费v.付费给'],
+  ['fellow','n.','家伙,伙伴'],
+  ['female','n.','a.女性的,雌性的认为'],
+  ['file','n.','文件，档案，文件夹vt.把…归档'],
+  ['finance','n.','财政,金融'],
+  ['fireworks','n.','[pl.]爆竹,烟花'],
+  ['firm','a.','坚定的n.公司,商号'],
+  ['fist','n.','拳头'],
+  ['flame','n.','火焰,光辉,热情'],
+  ['flash','n.','闪光vi.闪,闪烁'],
+  ['flesh','n.','肉,肌肉,肉体'],
+  ['flight','n.','航班,飞行,逃跑'],
+  ['float','vi.','漂浮vt.使漂浮'],
+  ['flood','n.','洪水'],
+  ['flour','n.','面粉,粉状物质第页共页'],
+  ['flow','vi.','流动n.流动，流量'],
+  ['fortunate','a.','幸运的'],
+  ['fluent','a.','流利的,流畅的'],
+  ['fortunately','ad.','幸运地'],
+  ['focus','vi.','聚焦,注视n.焦点'],
+  ['fortune','n.','命运,运气,财富'],
+  ['foggy','a.','有雾的，朦胧的'],
+  ['found','vt.','创立,创办'],
+  ['fold','vt.','折叠,合拢n.褶'],
+  ['fountain','n.','泉水,喷泉，源泉'],
+  ['folk','a.','民间的n.百姓'],
+  ['freedom','n.','自由'],
+  ['fond','a.','喜爱的，宠爱的'],
+  ['frequent','a.','频繁的'],
+  ['fool','n.','傻子vt.欺骗,愚弄'],
+  ['frequently','ad.','频繁地'],
+  ['foolish','a.','愚蠢的'],
+  ['forbid','vt.','禁止'],
+  ['frighten','vt.','使惊恐,吓唬'],
+  ['fry','vt.','油煎,油炸,油炒'],
+  ['forecast','n.','v.预测,预报,预示'],
+  ['fuel','n.','燃料vt.给…加燃料'],
+  ['forever','ad.','永远,不断地，常常'],
+  ['function','n.','功能,职务,函数v.运行，行使职责'],
+  ['forgive','vt.','原谅,宽恕'],
+  ['fur','n.','皮，毛皮'],
+  ['former','a.','前者的n.前者'],
+  ['further','ad.','进一步地'],
+  ['fortnight','n.','两星期,十四天G'],
+  ['gain','vt.','获得,增加，赚到n.增加，利润，收获'],
+  ['generation','n.','一代,一代人,产生'],
+  ['garbage','n.','垃圾,废物'],
+  ['generous','a.','慷慨的,宽宏大量的'],
+  ['gas','n.','煤气,气体'],
+  ['gentle','a.','温和的，文雅的'],
+  ['gather','vi.','聚集,集合vt.收集'],
+  ['glance','v.','瞥见n.一瞥'],
+  ['gay','a.','快乐的,艳丽的n.同性恋者'],
+  ['globe','n.','地球,地球仪，球体'],
+  ['generally','ad.','一般地,通常地，普遍地'],
+  ['goal','n.','球门,得分数,目标'],
+  ['goods','n.','货物,商品'],
+  ['gravity','n.','重力,地心引力,严重性，庄严'],
+  ['gradual','a.','逐渐的,渐进的'],
+  ['greatly','ad.','很，大大地，非常地'],
+  ['gradually','ad.','逐渐地，逐步地'],
+  ['greet','vt.','问候,欢迎'],
+  ['graduate','n.','大学毕业生vi.毕业'],
+  ['grey','n.','/a.灰色(的)'],
+  ['graduation','n.','毕业'],
+  ['grain','n.','谷物,颗粒'],
+  ['grocer','n.','杂货店，食品商'],
+  ['grocery','n.','食品杂货店，食品杂货'],
+  ['grand','a.','宏伟的,豪华的，极重要的'],
+  ['guide','n.','导游vt.指导'],
+  ['grasp','vt.','n.抓住，领会'],
+  ['guilty','a.','内疚的,有罪的H'],
+  ['haircut','n.','理发；发型，发式'],
+  ['hesitate','vi.','犹豫,踌躇'],
+  ['hammer','n.','锤子vt.锤击'],
+  ['highway','n.','公路,大路'],
+  ['handkerchief','n.','手帕'],
+  ['hire','vt.','雇用，租用，出租'],
+  ['handle','n.','柄,把手vt.处理'],
+  ['honey','n.','蜜,蜂蜜,甜,甜蜜'],
+  ['happiness','n.','幸福；满足'],
+  ['hopeless','a.','没有希望的,绝望的'],
+  ['harbour','n.','港'],
+  ['horrible','a.','可怕的,极可厌的'],
+  ['hard-working','adj.','勤劳'],
+  ['host','n.','主人,主持人v.主持，做主人'],
+  ['hardship','n.','艰难,困苦'],
+  ['housewife','n.','家庭主妇'],
+  ['harm','n.','伤害,损害vt.损害'],
+  ['humour','n.','幽默，诙谐v.迁就'],
+  ['harmony','n.','协调,和谐'],
+  ['hunger','n.','饥饿,渴望'],
+  ['harvest','n.','收获,收成vt.收割'],
+  ['hunt','n.','vt.打猎,搜寻'],
+  ['headmaster','n.','英国中小学校长I'],
+  ['identity','n.','身份,特性vt.确定身份'],
+  ['innocent','a.','清白的,无辜的，天真的'],
+  ['ignore','vt.','不理睬,忽视'],
+  ['insect','n.','昆虫'],
+  ['illegal','a.','非法的'],
+  ['insert','vt.','插入,嵌入'],
+  ['immediate','a.','立即的,直接的'],
+  ['inspire','vt.','鼓舞,给…以灵感'],
+  ['immigrate','v.','移民'],
+  ['instant','n.','瞬间a.立即的'],
+  ['import','vt.','n.输入,进口'],
+  ['institute','n.','研究所,学院'],
+  ['importance','n.','重要性'],
+  ['instrument','n.','工具,乐器'],
+  ['impress','vt.','给…深刻印象'],
+  ['insurance','n.','保险,保险费'],
+  ['income','n.','收入,收益'],
+  ['intelligence','n.','智力,理解力,情报工作，情报'],
+  ['indeed','ad.','真正地,确实'],
+  ['independent','a.','独立的,自主的'],
+  ['indicate','vt.','暗示,表明'],
+  ['infer','vt.','推论,推断'],
+  ['inform','vt.','通知,告知J机关'],
+  ['intend','vt.','想要,打算,意指'],
+  ['interpret','vt.','说明,口译，解释'],
+  ['interpreter','n.','解释者，口译者，注释器'],
+  ['interrupt','vt.','打断,中止'],
+  ['jam','n.','果酱，拥挤，困境'],
+  ['judge','n.','法官,裁判员v.审判，判断'],
+  ['jar','n.','罐子,坛子,广口瓶'],
+  ['jungle','n.','丛林,密林'],
+  ['jazz','n.','爵士音乐,爵士舞曲'],
+  ['junior','a.','年少的,下级的n.年少者，晚辈，地位'],
+  ['journalist','n.','记者,新闻工作者'],
+  ['journey','n.','旅行,旅程较低者'],
+  ['justice','n.','正义,公正,司法K'],
+  ['kindergarten','n.','幼儿园L'],
+  ['lack','vt.','缺乏,不足n.短缺的东西'],
+  ['likely','a.','可能的ad.很可能'],
+  ['ladder','n.','梯子'],
+  ['lately','ad.','最近'],
+  ['later','ad.','后来'],
+  ['limit','vt.','限制,限定n.限度,限制'],
+  ['link','vt.','连接，联系n.联系'],
+  ['lip','n.','嘴唇'],
+  ['latter','a.','(两者中)后者的'],
+  ['liquid','n.','液体a.液体的,流动的'],
+  ['lawyer','n.','律师'],
+  ['literature','n.','文学(作品)'],
+  ['league','n.','同盟,联盟'],
+  ['litre','n.','公升'],
+  ['leak','vi.','漏;泄露n.漏洞'],
+  ['living-room','n.','起居室'],
+  ['lecture','vi.','演讲;讲课n.演讲;讲课'],
+  ['load','vt.','装,装满n.负载;负担'],
+  ['legal','a.','合法的'],
+  ['length','n.','长度'],
+  ['loaf','n.','一条面包'],
+  ['local','a.','当地的，局部的n.当地居民，局部'],
+  ['less','a.','更少的ad.更少地'],
+  ['loose','a.','宽松的；自由的'],
+  ['liberate','vt.','解放,释放'],
+  ['lorry','n.','卡车'],
+  ['librarian','n.','图书馆馆员'],
+  ['loss','n.','遗失;失败，损失'],
+  ['lifetime','n.','终身'],
+  ['lightning','n.','闪电M'],
+  ['luggage','n.','行李,皮箱'],
+  ['lung','n.','肺'],
+  ['mailbox','n.','邮箱'],
+  ['major','vi.','主修，专攻a.主要的,多数的，主要的n.主修科目'],
+  ['majority','n.','多数'],
+  ['midday','n.','中午'],
+  ['midnight','n.','午夜'],
+  ['male','a.','男的,雄的n.男人，雄性动物'],
+  ['mild','a.','温和的，文雅的'],
+  ['mankind','n.','人类'],
+  ['million','num.','百万'],
+  ['manner','n.','方式,态度；礼貌'],
+  ['mine','pron.','我的n.矿，矿山；地雷，水雷vt.'],
+  ['march','n.','三月；vi.行进，行军'],
+  ['mass','n.','大量，群众，块，团'],
+  ['material','n.','材料,原料；素材a.物质的'],
+  ['mathematics','n.','数学'],
+  ['matter','n.','事情；物质vi.要紧，有关系'],
+  ['maximum','n.','最大量a.最大的'],
+  ['means','n.','方法,手段'],
+  ['meanwhile','ad.','与此同时'],
+  ['measure','vt.','测量n.测量，尺寸，措施，程度'],
+  ['medal','n.','奖章,纪念章'],
+  ['media','n.','媒体'],
+  ['mental','a.','智力的；精神的'],
+  ['menu','n.','菜单'],
+  ['merchant','n.','商人'],
+  ['mercy','n.','仁慈'],
+  ['merely','ad.','仅仅,只不过'],
+  ['merry','a.','欢乐的,愉快的开采'],
+  ['mineral','n.','矿物a.矿物的'],
+  ['minimum','n.','最小量a.最小的'],
+  ['minister','n.','部长,大臣'],
+  ['minority','n.','少数派;少数民族'],
+  ['miserable','a.','痛苦的,悲惨的'],
+  ['misunderstand','vt.','误解,误会'],
+  ['mix','vt.','使混合;混淆'],
+  ['mobile','a.','运动的,移动的'],
+  ['modest','a.','谦虚的'],
+  ['moral','a.','合乎道德的n.道德,品行'],
+  ['motor','n.','发动机,机动车'],
+  ['mountainous','adj.','多山的'],
+  ['mourn','vi.','哀痛,哀悼'],
+  ['movement','n.','动作；活动；移动'],
+  ['multiply','vt.','增加，繁殖，乘'],
+  ['musical','a.','音乐的N'],
+  ['nail','n.','钉子；指甲vt.钉'],
+  ['niece','n.','侄女,外甥女'],
+  ['nation','n.','民族,国家'],
+  ['noble','a.','高尚的n.贵族'],
+  ['nationality','n.','国籍，民族'],
+  ['noisy','a.','嘈杂的,喧闹的'],
+  ['native','a.','本土的n.本地人'],
+  ['noun','n.','名词'],
+  ['navy','n.','海军'],
+  ['novel','n.','小说a.新奇的，新颖的'],
+  ['neat','a.','整洁的；简洁的'],
+  ['nowadays','ad.','现今,现在n.现今，当今'],
+  ['needle','n.','针vt.缝补,编织'],
+  ['nowhere','ad.','任何地方都不'],
+  ['nephew','n.','侄子,外甥'],
+  ['nuclear','a.','原子核的;核心的'],
+  ['nest','n.','巢,窝'],
+  ['nut','n.','坚果'],
+  ['net','a.','净的，纯的n.网,网状物'],
+  ['nutrition','n.','营养O'],
+  ['obey','vt.','顺从vi.服从'],
+  ['operate','vi.','操作;施行手术'],
+  ['observe','vt.','观察,遵守'],
+  ['opinion','n.','意见,看法'],
+  ['obtain','vt.','获得'],
+  ['oppose','vt.','反对,反抗'],
+  ['obvious','a.','显而易见的'],
+  ['opposite','a.','对面的，相反的，对立的n.对立面'],
+  ['occupation','n.','占领,占据;职业，工作'],
+  ['occupy','vt.','占领,占有；使忙碌'],
+  ['occur','vi.','发生，突然想起'],
+  ['official','a.','官方的，正式的n.官员，行政人员'],
+  ['optimistic','a.','乐观的'],
+  ['oral','a.','口头的'],
+  ['orbit','n.','运行轨道vt.环绕'],
+  ['ordinary','a.','普通的,平凡的'],
+  ['onto','prep.','到…上'],
+  ['opera','n.','歌剧，歌剧团，歌剧院'],
+  ['organize','vt.','组织，安排；筹办'],
+  ['original','a.','最初的;新颖的n.创新'],
+  ['otherwise','ad.','另外,要不然'],
+  ['outstanding','a.','突出的,杰出的'],
+  ['ought','aux.','应该'],
+  ['overcome','vt.','战胜,克服'],
+  ['outdoor','a.','/ad.户外的，野外的'],
+  ['owe','vt.','欠，归功于'],
+  ['outdoors','ad.','在户外n.户外'],
+  ['ox','n.','公牛'],
+  ['outer','a.','外部的,外面的'],
+  ['oxygen','n.','氧，氧气'],
+  ['outline','n.','轮廓；大纲P'],
+  ['pack','vt.','捆扎，打包；挤满n.包裹，背包'],
+  ['passive','a.','被动的,消极的'],
+  ['packet','n.','小包，口袋'],
+  ['pattern','n.','式样,模型，图案'],
+  ['pain','n.','痛苦，疼痛，努力'],
+  ['pause','n.','中止vi.中止,暂停'],
+  ['painful','a.','痛苦的'],
+  ['peaceful','a.','和平的；平静的'],
+  ['painting','n.','油画;绘画'],
+  ['pence','n.','penny的复数'],
+  ['pan','n.','平底锅'],
+  ['panic','n.','恐慌,惊慌'],
+  ['per','prep.','每，每一'],
+  ['perform','vt.','执行，表演，表现'],
+  ['paragraph','n.','(文章的)段,节'],
+  ['performance','n.','履行;表演；表现'],
+  ['parcel','n.','包裹,邮包'],
+  ['permit','vt.','允许n.执照，许可证'],
+  ['parrot','n.','鹦鹉'],
+  ['persuade','vt.','说服'],
+  ['participate','vi.','参与,参加'],
+  ['petrol','n.','汽油'],
+  ['particular','a.','特殊的,特定的'],
+  ['phenomenon','n.','现象'],
+  ['partly','ad.','部分地'],
+  ['phrase','n.','短语,习惯用语'],
+  ['partner','n.','伙伴,搭挡，合伙人;配偶'],
+  ['pile','n.','堆vt.堆积'],
+  ['passer-by','n.','过路人'],
+  ['pill','n.','药丸'],
+  ['pillow','n.','枕头'],
+  ['pin','n.','别针，钉子vt.钉住'],
+  ['pipe','vt.','用管道输送n.管子,导管;烟斗'],
+  ['platform','n.','站台,讲台，平台'],
+  ['player','n.','表演者,运动员，比赛者，游戏者'],
+  ['playmate','n.','玩伴,游伴'],
+  ['pleased','a.','高兴的'],
+  ['plough','n.','犁vt.犁,耕'],
+  ['poet','n.','诗人出，骤雨'],
+  ['powder','n.','粉，粉末，火药'],
+  ['power','n.','能力，电力;权力'],
+  ['powerful','a.','强有力的'],
+  ['practical','a.','实际的，实用性的'],
+  ['pray','vt.','请求;祈祷'],
+  ['precious','a.','珍贵的,宝贵的'],
+  ['predict','vt.','预言,预测'],
+  ['prefer','vt.','更喜欢，宁愿'],
+  ['poison','n.','毒药vt.毒害；投毒出版社'],
+  ['pole','n.','杆,柱'],
+  ['pretend','vt.','假装，装作vi.假装'],
+  ['press','vi.','压,按vt.压；压榨n.印刷;新闻，报刊；'],
+  ['policy','n.','政策,方针'],
+  ['principle','n.','原则,原理'],
+  ['political','a.','政治上的'],
+  ['process','n.','过程vt.处理'],
+  ['politics','n.','政治'],
+  ['pollution','n.','污染'],
+  ['port','n.','港口'],
+  ['production','n.','生产，产品，成果，作品'],
+  ['profession','n.','职业，专业'],
+  ['professor','n.','教授'],
+  ['positive','a.','积极的，肯定的，阳性的'],
+  ['profit','n.','利润vi.得益'],
+  ['possession','n.','拥有，财产'],
+  ['project','n.','计划；工程；项目vt.设计，规划'],
+  ['possibly','ad.','可能地,也许'],
+  ['promote','vt.','促进,提升；推销'],
+  ['postcode','n.','邮递区号'],
+  ['province','n.','省'],
+  ['pot','n.','锅，壶，罐'],
+  ['publish','vt.','公布,发表；出版，刊印'],
+  ['potential','a.','潜在的n.潜能'],
+  ['pump','n.','泵vt.用泵抽，打气'],
+  ['pour','vt.','倾泻，倒，灌，注，倾吐vi.倾泻，流'],
+  ['punishment','n.','惩罚'],
+  ['purchase','vt.','购买n.购买；赃物'],
+  ['puzzle','n.','难题；谜vi.使迷惑'],
+  ['pure','a.','纯洁的Q'],
+  ['quality','n.','质量，品质，特性'],
+  ['queue','n.','队列vi.排队，将…梳成辫子'],
+  ['quantity','n.','数量，大量'],
+  ['quit','vt.','离开,停止；辞职'],
+  ['quarrel','vi.','争吵n.争吵,吵架R'],
+  ['range','vi.','变动，变化n.范围，幅度'],
+  ['reflect','vt.','反射,反映;思考'],
+  ['rank','n.','等级，军衔，队列vt.排列，把…分等'],
+  ['reform','n.','改革,改良vt.改革,革新'],
+  ['rate','n.','比率;速度;价格vt.评价，估价'],
+  ['register','vt.','登记,注册n.登记,注册'],
+  ['ray','n.','光线;射线'],
+  ['react','vi.','反应'],
+  ['regular','a.','规则的,整齐的;定期的，常规的'],
+  ['reject','vt.','拒绝;丢掉;驳回'],
+  ['reading','n.','阅读；读物'],
+  ['relate','vt.','联系'],
+  ['reality','n.','现实；真实'],
+  ['relative','a.','有关系的；相对的n.亲戚，亲属'],
+  ['reception','n.','接待，接收，接待处'],
+  ['relevant','a.','有关的;中肯的'],
+  ['recognize','vt.','认出,识别，承认，认可'],
+  ['reliable','a.','可靠的'],
+  ['recommend','vt.','推荐，建议'],
+  ['religion','n.','宗教，宗教信仰'],
+  ['recover','vt.','恢复，痊愈'],
+  ['rely','vi.','依赖,依靠；信赖'],
+  ['recycle','vt.','重复利用'],
+  ['reduce','vt.','减少,减小'],
+  ['remark','vi.','评论n.评论;谈话'],
+  ['remind','vt.','提醒'],
+  ['refer','v.','提到，涉及，参考，查阅'],
+  ['remote','a.','遥远的，偏僻的'],
+  ['remove','vt.','移动，调动，迁移'],
+  ['retire','vi.','退休'],
+  ['rent','n.','租金,租vi.出租，租用，租借'],
+  ['revise','vt.','校订,修改'],
+  ['repair','vt.','修理,修补n.修理'],
+  ['revolution','n.','革命;旋转'],
+  ['repeat','vt.','重说,重做n.重复'],
+  ['reward','n.','报答；报酬vt.奖赏，奖励'],
+  ['reply','vi.','回答,答复n.答复'],
+  ['ripe','a.','成熟的;时机成熟的'],
+  ['represent','vt.','描绘;代表,象征'],
+  ['risk','n.','风险,危险vt.冒险'],
+  ['republic','n.','共和国，共和政体'],
+  ['rob','vt.','抢劫,劫掠vi.抢劫,劫掠'],
+  ['reputation','n.','名誉,声望'],
+  ['rocket','n.','火箭'],
+  ['request','n.','请求,要求vt.请求,要求'],
+  ['roll','vi.','滚动,转动n.一卷；名册'],
+  ['rescue','vt.','援救,营救'],
+  ['roof','n.','屋顶'],
+  ['reserve','vt.','储备,保留;预订'],
+  ['root','n.','根（部）；根源vi.生根，扎根'],
+  ['resist','vt.','抵抗,抗拒'],
+  ['rough','a.','表面不平的;粗略的；大致的'],
+  ['respect','vt.','尊敬,尊重n.尊敬'],
+  ['rude','a.','粗野的,残暴的'],
+  ['respond','vi.','回答；响应'],
+  ['ruin','n.','毁灭;废墟vt.毁坏'],
+  ['responsible','a.','有责任的;尽责的S'],
+  ['sacrifice','vt.','牺牲,献祭n.牺牲，祭品，供奉'],
+  ['scare','vt.','惊吓vi.受惊'],
+  ['sailor','n.','海员,水手'],
+  ['salary','n.','薪水'],
+  ['satellite','n.','卫星'],
+  ['satisfaction','n.','满意'],
+  ['scan','vt.','浏览；扫描'],
+  ['scene','n.','情景；景色'],
+  ['schedule','vt.','安排n.时间表,计划表'],
+  ['scholarship','n.','奖学金'],
+  ['scientific','a.','科学的'],
+  ['scold','vt.','责骂'],
+  ['scream','vi.','尖叫n.尖叫声'],
+  ['shoot','vt.','射击，射中，拍摄，发芽n.射击，摄'],
+  ['seaside','n.','海边'],
+  ['section','n.','切片;部门；章节'],
+  ['secure','a.','安全的'],
+  ['seed','n.','种(子),籽'],
+  ['seek','vt.','寻找,探索'],
+  ['seize','vt.','抓住;夺取，占据'],
+  ['select','vt.','选择vi.挑选'],
+  ['self','n.','自我,自己'],
+  ['selfish','a.','自私的,利己的'],
+  ['senior','a.','年长者；资格老的'],
+  ['sensitive','a.','敏感的,灵敏的'],
+  ['settle','vt.','安排,安放；解决vi.定居'],
+  ['sew','vt.','缝制'],
+  ['sex','n.','性别,性'],
+  ['shade','n.','树荫，阴影，阴凉处，遮光物vi.荫蔽'],
+  ['shadow','n.','阴影,影子'],
+  ['shallow','a.','浅的,浅薄的n.浅滩'],
+  ['sharp','a.','锋利的，急剧的，敏锐的；刺耳的'],
+  ['shave','vt.','剃,刮vi.修面n.刮脸'],
+  ['sheet','n.','被单;纸张，薄片'],
+  ['shelter','n.','掩蔽处vt.遮蔽，掩护'],
+  ['shock','n.','冲击；震惊；电击vi.震动影'],
+  ['shopping','n.','购物'],
+  ['shore','n.','滨,岸'],
+  ['shortcoming','n.','短处,缺点'],
+  ['shot','n.','射击，发射；投篮'],
+  ['sigh','vi.','叹气,叹息n.叹息'],
+  ['sign','n.','符号；征兆vt.签名'],
+  ['signal','n.','信号vi.发信号'],
+  ['significance','n.','意义,重要性'],
+  ['simply','ad.','简单地;朴素地；仅仅，只不过'],
+  ['sincere','a.','真诚的,真挚的'],
+  ['sincerely','ad.','真诚地'],
+  ['sink','vi.','下沉,消沉，渗透n.水槽,水池'],
+  ['skin','vt.','剥皮n.皮,皮肤;兽皮'],
+  ['skyscraper','n.','摩天大楼'],
+  ['slave','n.','奴隶,苦工'],
+  ['slight','a.','细长的;轻微的，少量的，不重要的'],
+  ['slightly','ad.','轻微地'],
+  ['slim','a.','苗条的，修长的'],
+  ['smooth','a.','光滑的，平稳的，顺利的'],
+  ['sneaker','n.','运动鞋；鬼鬼祟祟做事的人'],
+  ['soccer','n.','英式足球'],
+  ['socialism','n.','社会主义'],
+  ['steam','n.','蒸汽vi.蒸发vt.蒸煮'],
+  ['socialist','a.','社会主义的'],
+  ['steel','n.','钢'],
+  ['software','n.','软件'],
+  ['soil','n.','土壤;土地'],
+  ['straight','a.','直的;正直的ad.直接地'],
+  ['strength','n.','力量,力气'],
+  ['solar','a.','太阳的,日光的'],
+  ['stress','n.','强调，重要性，压力，重音vt.强调'],
+  ['soul','n.','灵魂,精神;人'],
+  ['specific','a.','特定的，明确的，具体的使紧张，用重音读'],
+  ['strike','vt.','打,击;罢工n.罢工;打击;殴打'],
+  ['struggle','n.','奋斗，努力，挣扎vi.奋斗，努力'],
+  ['spit','vi.','吐唾沫挣扎'],
+  ['splendid','a.','壮丽的,显著的'],
+  ['studio','n.','工作室,播音室'],
+  ['split','vt.','劈开'],
+  ['style','n.','风格,式样'],
+  ['spoken','a.','口头讲的,口语的'],
+  ['suck','vt.','吸,吮'],
+  ['speak','','的过去分词'],
+  ['suddenly','ad.','突然'],
+  ['sponsor','n.','发起者vt.发起'],
+  ['suffer','v.','遭受,忍受'],
+  ['spot','vt.','认出，发现n.点,斑点;地点'],
+  ['suit','n.','套装，诉讼vt.适合，使适应'],
+  ['spy','n.','间谍,特务vt.侦察，监视'],
+  ['suitable','a.','适宜的；恰当的'],
+  ['stable','a.','稳定的，安定的n.马厩,马棚'],
+  ['sum','n.','总数;金额vi.共计'],
+  ['stadium','n.','露天大型运动场'],
+  ['summary','a.','简短的，扼要的n.摘要,总结'],
+  ['staff','n.','全体工作人员'],
+  ['sunset','n.','日落'],
+  ['stage','n.','舞台;阶段，时期'],
+  ['sunshine','n.','阳光'],
+  ['stair','n.','楼梯'],
+  ['stare','vi.','凝视'],
+  ['support','vt.','支持;供养'],
+  ['surround','vt.','包围，环绕'],
+  ['starve','vi.','饿死vt.使饿死'],
+  ['survive','vt.','幸免于vi.活下来'],
+  ['steady','a.','稳固的vt.使稳定'],
+  ['swallow','vt.','吞，咽vi.吞，咽n.燕子第页共页'],
+  ['switch','n.','开关;转换vt.转换'],
+  ['sympathy','n.','同情，同情心'],
+  ['symbol','n.','象征；符号'],
+  ['system','n.','系统；制度T'],
+  ['tailor','n.','裁缝vt.裁制衣服'],
+  ['theme','n.','题目;词干;主旋律'],
+  ['talent','n.','天才,才能'],
+  ['tank','n.','坦克;大容器'],
+  ['theory','n.','理论,学说'],
+  ['therefore','ad.','因此,所以'],
+  ['tap','vt.','轻打,轻敲n.塞子,龙头;轻叩,轻拍'],
+  ['thief','n.','窃贼,偷窃犯'],
+  ['target','n.','靶;目标'],
+  ['tax','n.','税(款)vt.征税'],
+  ['tear','n.','泪滴,眼泪vt.撕开,撕裂'],
+  ['technical','a.','技术的,工艺的'],
+  ['technique','n.','技巧,技能'],
+  ['teenager','n.','青少年'],
+  ['telegram','n.','电报'],
+  ['telegraph','n.','电报(机)v.发电报'],
+  ['telescope','n.','望远镜'],
+  ['television','n.','电视,电视机'],
+  ['temple','n.','神殿,庙宇;太阳穴'],
+  ['temporary','a.','暂时的,临时的'],
+  ['tend','vi.','走向,趋向'],
+  ['tendency','n.','趋向,趋势'],
+  ['tense','a.','紧张的;拉紧的n.时态见解'],
+  ['throat','n.','咽喉'],
+  ['throughout','prep.','遍及ad.到处'],
+  ['thus','ad.','如此,这样;因而'],
+  ['tick','n.','滴答声;记号vi.发出滴答声'],
+  ['tight','a.','紧的;紧身的ad.紧紧地'],
+  ['timetable','n.','时间表;时刻表'],
+  ['tin','n.','锡;罐头'],
+  ['tip','vt.','轻击vi.给小费n.小费'],
+  ['tire','vi.','疲劳;厌倦n.轮胎'],
+  ['title','n.','标题,题目;称号，头衔'],
+  ['tobacco','n.','烟草,烟叶'],
+  ['tolerate','vt.','忍受,容忍'],
+  ['topic','n.','题目;论题,话题'],
+  ['tough','a.','坚韧的;健壮的'],
+  ['track','n.','行踪,路径;轨道'],
+  ['tractor','n.','拖拉机'],
+  ['trick','n.','诡计;窍门vt.哄骗'],
+  ['tradition','n.','传统,惯例'],
+  ['type','n.','类型vi.打字'],
+  ['transport','n.','运输vt.运输'],
+  ['typewriter','n.','打字机'],
+  ['trap','n.','陷阱;诡计vt.诱骗'],
+  ['typical','a.','典型的,代表性的'],
+  ['trend','vi.','伸向;倾向n.倾向'],
+  ['typist','n.','打字员'],
+  ['trial','n.','试验;审判'],
+  ['tyre','n.','轮胎U'],
+  ['underline','vt.','在…下划线;强调'],
+  ['understanding','n.','理解，理解力'],
+  ['unusual','a.','不平常的,独特的'],
+  ['unfair','a.','不公平的'],
+  ['update','vt.','更新,使现代化n.现代化,更新'],
+  ['uniform','a.','一样的n.制服'],
+  ['upset','vt.','使不适,使心烦n.混乱'],
+  ['unique','a.','唯一的'],
+  ['upward','a.','向上的,上升的ad.向上，往上'],
+  ['unite','vi.','联合vt.使联合'],
+  ['united','adj.','一致的;联合的'],
+  ['universe','n.','宇宙,世界'],
+  ['unknown','a.','未知的，不知名的V'],
+  ['urban','a.','都市的'],
+  ['urgent','a.','紧急的'],
+  ['usually','ad.','通常'],
+  ['valley','n.','山谷,流域'],
+  ['vast','a.','巨大的，广阔的'],
+  ['valuable','a.','值钱的,有价值的n.贵重物品'],
+  ['vehicle','n.','车辆'],
+  ['variety','n.','多样化,种类'],
+  ['verb','n.','动词'],
+  ['various','a.','各种各样的'],
+  ['victim','n.','牺牲者,受害者'],
+  ['view','vt.','看待;看n.见解;风景'],
+  ['volunteer','n.','志愿者vt.志愿'],
+  ['violent','a.','猛烈的,狂暴的'],
+  ['vote','n.','选举,投票'],
+  ['virus','n.','病毒'],
+  ['visa','n.','签证;信用卡W'],
+  ['voyage','n.','航海vi.航海,航'],
+  ['wage','n.','工资,报酬'],
+  ['wild','a.','野生的;野蛮的n.荒地'],
+  ['waiter','n.','侍者,服务员'],
+  ['willing','a.','心甘情愿的'],
+  ['waitress','n.','女侍者，女服务员'],
+  ['wind','n.','风'],
+  ['wave','n.','波,波涛;起伏vi.波动;挥手'],
+  ['wipe','vt.','揩,擦n.揩,擦'],
+  ['weakness','n.','弱点'],
+  ['wire','n.','金属线,电缆'],
+  ['web','n.','(蜘蛛)网,网状物;网络'],
+  ['within','prep.','在…里面;不超过'],
+  ['website','','WWW(环球网)的站点'],
+  ['witness','n.','证据;证人vt.目击'],
+  ['wedding','n.','婚礼'],
+  ['wooden','a.','木制的;呆板的'],
+  ['weed','n.','杂草,野草vi.除草'],
+  ['wool','n.','羊毛,毛线'],
+  ['well-known','a.','众所周知的'],
+  ['worse','a.','更坏的ad.更坏'],
+  ['whisper','vt.','低声地讲vi.低语n.耳语,私语'],
+  ['worst','a.','最坏的ad.最坏地'],
+  ['whistle','n.','口哨vi.吹口哨'],
+  ['worthwhile','a.','值得的'],
+  ['youth','n.','青春;青年']
+];
+
+// ====== APP ======
+var _audioUnlocked = false;
+var currentLetter = '';
+
+function getLetter(w) {
+  return w[0].toLowerCase();
+}
+
+function unlockAudio() {
+  if (_audioUnlocked) return;
+  try {
+    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch(e) {}
+  try {
+    speechSynthesis.getVoices();
+    var w = new SpeechSynthesisUtterance(' ');
+    w.volume = 0;
+    speechSynthesis.speak(w);
+  } catch(e) {}
+  _audioUnlocked = true;
+  document.getElementById('unlock-overlay').classList.add('hidden');
+}
+
+function speakWord(word, btnEl) {
+  if (!word) return;
+  if (btnEl) {
+    var playing = document.querySelectorAll('.play.playing');
+    for (var i = 0; i < playing.length; i++) {
+      playing[i].classList.remove('playing');
+    }
+    btnEl.classList.add('playing');
+  }
+  var url = 'https://fanyi.baidu.com/gettts?lan=en&text=' + encodeURIComponent(word) + '&spd=3&source=web';
+  try {
+    var a = new Audio(url);
+    a.volume = 1;
+    var p = a.play();
+    if (p && p.catch) {
+      p.catch(function() { speakYoudao(word, btnEl); });
+    }
+    a.onerror = function() { speakYoudao(word, btnEl); };
+  } catch(e) {
+    speakYoudao(word, btnEl);
+  }
+}
+
+function speakYoudao(word, btnEl) {
+  var url = 'https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=1';
+  try {
+    var a = new Audio(url);
+    a.volume = 1;
+    var p = a.play();
+    if (p && p.catch) {
+      p.catch(function() { speakBrowser(word, btnEl); });
+    }
+    a.onerror = function() { speakBrowser(word, btnEl); };
+  } catch(e) {
+    speakBrowser(word, btnEl);
+  }
+}
+
+function speakBrowser(word, btnEl) {
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    speechSynthesis.speak(u);
+  } catch(e) {
+    if (btnEl) btnEl.classList.remove('playing');
+  }
+}
+
+function render(letter, searchTerm) {
+  currentLetter = letter;
+  var list = document.getElementById('list');
+  var info = document.getElementById('letter-info');
+  var total = document.getElementById('total-num');
+  
+  var filtered;
+  if (searchTerm) {
+    var s = searchTerm.toLowerCase();
+    filtered = [];
+    for (var i = 0; i < WORDS.length; i++) {
+      var d = WORDS[i];
+      if (d[0].toLowerCase().indexOf(s) !== -1 || d[2].indexOf(s) !== -1) {
+        filtered.push(d);
+      }
+    }
+    total.textContent = filtered.length;
+    info.textContent = '🔍 "' + searchTerm + '"';
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty">😕 未找到匹配单词</div>';
+      return;
+    }
+  } else if (letter) {
+    filtered = [];
+    for (var i = 0; i < WORDS.length; i++) {
+      if (getLetter(WORDS[i][0]) === letter) {
+        filtered.push(WORDS[i]);
+      }
+    }
+    total.textContent = filtered.length;
+    info.textContent = '字母 ' + letter.toUpperCase();
+  } else {
+    filtered = WORDS;
+    total.textContent = WORDS.length;
+    info.textContent = '全部';
+  }
+  
+  var html = '';
+  for (var i = 0; i < filtered.length; i++) {
+    var d = filtered[i];
+    html += '<div class="word" data-word="' + d[0].replace(/'/g, "\\'") + '">';
+    html += '<div class="en"><span class="pos">' + d[1] + '</span>' + d[0] + '</div>';
+    html += '<div class="zh">' + d[2] + '</div>';
+    html += '<div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>';
+  }
+  list.innerHTML = html;
+  
+  if (!searchTerm) {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].classList.toggle('active', tabs[i].dataset.letter === letter);
+    }
+  }
+}
+
+function init() {
+  // Build letter tabs
+  var letterSet = {};
+  for (var i = 0; i < WORDS.length; i++) {
+    var l = getLetter(WORDS[i][0]);
+    letterSet[l] = true;
+  }
+  var letters = Object.keys(letterSet).sort();
+  
+  var tabsHtml = '<div class="tab active" data-letter="">全部</div>';
+  for (var i = 0; i < letters.length; i++) {
+    tabsHtml += '<div class="tab" data-letter="' + letters[i] + '">' + letters[i].toUpperCase() + '</div>';
+  }
+  document.getElementById('tabs').innerHTML = tabsHtml;
+  document.getElementById('total-num').textContent = WORDS.length;
+  
+  render('', '');
+  
+  // Tab click
+  document.getElementById('tabs').addEventListener('click', function(e) {
+    var tab = e.target.closest('.tab');
+    if (!tab) return;
+    document.getElementById('search').value = '';
+    render(tab.dataset.letter, '');
+  });
+  
+  // Search
+  document.getElementById('search').addEventListener('input', function() {
+    render(currentLetter, this.value.trim());
+  });
+  
+  // Word click
+  document.getElementById('list').addEventListener('click', function(e) {
+    var wordEl = e.target.closest('.word');
+    if (!wordEl) return;
+    speakWord(wordEl.dataset.word, wordEl.querySelector('.play'));
+  });
+  
+  // Unlock
+  var unlockBtn = document.getElementById('unlock-btn');
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', unlockAudio);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
